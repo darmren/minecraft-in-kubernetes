@@ -1,0 +1,13 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: velocity-service
+spec:
+  type: LoadBalancer
+  selector:
+    app: velocity
+  ports:
+    - name: velocity-service
+      protocol: TCP
+      port: {{ $.Values.common.port}}
+      targetPort: velocity

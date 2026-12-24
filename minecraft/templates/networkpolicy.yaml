@@ -1,0 +1,28 @@
+{{- range $name, $world := .Values.worlds }}
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+    name: network-policy-{{$name}}
+spec:
+    podSelector:
+        matchLabels:
+            app: {{$name}}
+    policyTypes:
+    - Ingress
+    ingress:
+    - from:
+      - podSelector:
+          matchLabels:
+              app: velocity
+      ports:
+        - protocol: TCP
+          port: {{ $.Values.common.port }}
+    - from:
+      - namespaceSelector:
+          matchLabels:
+              kubernetes.io/metadata.name: monitoring
+      ports:
+        - protocol: TCP
+          port: {{ $.Values.common.metricsPort }}
+{{- end }}

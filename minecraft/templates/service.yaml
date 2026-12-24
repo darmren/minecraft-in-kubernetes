@@ -1,0 +1,15 @@
+{{- range $name, $world := .Values.worlds }}
+---
+apiVersion: v1
+kind: Service
+metadata:
+    name: {{ $name }}
+spec:
+    clusterIP: None
+    selector:
+        app: {{ $name }}
+    ports:
+      - name: {{ $name }}
+        port: {{$.Values.common.port}}
+        targetPort: {{ $name }}
+{{- end }}

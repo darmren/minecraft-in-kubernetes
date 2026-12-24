@@ -1,0 +1,11 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+    name: paper-global-config
+data:
+    paper-global.yml: |
+        proxies:
+          velocity:
+            enabled: true
+            online-mode: false
+            secret: "${CFG_VELOCITY_SECRET}"

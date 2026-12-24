@@ -1,0 +1,39 @@
+common:
+  version: "26.3"
+  port: 25565
+  metricsPort: 9101
+  image: itzg/minecraft-server:java25
+  java:
+    heap: 1536M
+  volume:
+    size: 2Gi
+  velocity:
+    image: itzg/mc-proxy:java25
+    replicas: 1
+    heap: 512M
+    try: ["creative"]
+    resources:
+      requests:
+        cpu: 100m
+        memory: 768Mi
+      limits:
+        cpu: 500m
+        memory: 1Gi
+  resources:
+    limits:
+      cpu: 1
+      memory: 2560Mi
+    requests:
+      cpu: 0.5
+      memory: 2048Mi
+worlds:
+  survival:
+    mode: survival
+    replicas: 1
+  creative:
+    mode: creative
+    replicas: 1
+
+monitoring:
+  enabled: true
+  interval: 15s

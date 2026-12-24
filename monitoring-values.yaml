@@ -1,0 +1,55 @@
+alertmanager:
+  enabled: false
+
+defaultRules:
+  create: false
+
+kubeEtcd:
+  enabled: false
+kubeScheduler:
+  enabled: false
+kubeControllerManager:
+  enabled: false
+kubeProxy:
+  enabled: false
+
+nodeExporter:
+  enabled: false
+
+grafana:
+  admin:
+    existingSecret: grafana-admin
+    userKey: admin-user
+    passwordKey: admin-password
+  resources:
+    requests:
+      memory: 256Mi
+    limits:
+      memory: 768Mi
+  livenessProbe:
+    initialDelaySeconds: 600
+
+prometheus:
+  prometheusSpec:
+    retention: 2d
+    resources:
+      requests:
+        memory: 400Mi
+      limits:
+        memory: 800Mi
+    podMonitorSelectorNilUsesHelmValues: false
+    serviceMonitorSelectorNilUsesHelmValues: false
+
+kube-state-metrics:
+  resources:
+    requests:
+      memory: 100Mi
+    limits:
+      memory: 200Mi
+
+prometheusOperator:
+  resources:
+    requests:
+      memory: 100Mi
+    limits:
+      memory: 200Mi

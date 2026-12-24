@@ -1,0 +1,105 @@
+{{- range $name, $world := .Values.worlds }}
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+    name: {{ $name }}
+spec:
+    serviceName: {{ $name }}
+    replicas: {{ $world.replicas }}
+    selector:
+        matchLabels:
+            app: {{ $name }}
+    template:
+        metadata:
+            labels:
+                app: {{ $name }}
+        spec:
+            containers:
+              - name: {{ $name }}
+                image: {{$.Values.common.image}}
+                env:
+                  - name: EULA
+                    value: "TRUE"
+                  - name: TYPE
+                    value: "PAPER"
+                  - name: VERSION
+                    value: {{$.Values.common.version | quote }}
+                  - name: MODE
+                    value: {{ $world.mode | quote }}
+                  - name: MEMORY
+                    value:  {{$.Values.common.java.heap | quote }}
+                  - name: ONLINE_MODE
+                    value: "FALSE"
+                  - name: MODRINTH_PROJECTS
+                    value: "tickscope"
+                  - name: CFG_VELOCITY_SECRET
+                    valueFrom:
+                        secretKeyRef:
+                            name: velocity-secret
+                            key: forwarding.secret
+                resources:
+                    requests:
+                        cpu: {{$.Values.common.resources.requests.cpu}}
+                        memory: {{$.Values.common.resources.requests.memory}}
+                    limits:
+                        cpu: {{$.Values.common.resources.limits.cpu}}
+                        memory: {{$.Values.common.resources.limits.memory}}
+                ports:
+                  - name: {{ $name }}
+                    containerPort: {{$.Values.common.port}}
+                  - name: metrics
+                    containerPort: {{$.Values.common.metricsPort}}
+                volumeMounts:
+                  - name: data
+                    mountPath: /data
+                  - name: paper-global-config-vol
+                    mountPath: /config/paper-global.yml
+                    subPath: paper-global.yml
+                  - name: tickscope-config-vol
+                    mountPath: /plugins/TickScope/config.yml
+                    subPath: config.yml
+
+                startupProbe:
+                    exec:
+                        command:
+                          - mc-health
+                    failureThreshold: 60
+                    periodSeconds: 10
+                    timeoutSeconds: 5
+                readinessProbe:
+                    exec:
+                        command:
+                          - mc-health
+                    failureThreshold: 3
+                    periodSeconds: 10
+                    timeoutSeconds: 5
+                livenessProbe:
+                    exec:
+                        command:
+                          - mc-health
+                    failureThreshold: 3
+                    periodSeconds: 10
+                    timeoutSeconds: 5
+            volumes:
+                - name: paper-global-config-vol
+                  configMap:
+                      name: paper-global-config
+                      items:
+                        - key: paper-global.yml
+                          path: paper-global.yml
+                - name: tickscope-config-vol
+                  configMap:
+                      name: tickscope-config
+                      items:
+                        - key: config.yml
+                          path: config.yml
+    volumeClaimTemplates:
+      - metadata:
+            name: data
+        spec:
+            accessModes: ["ReadWriteOnce"]
+            resources:
+              requests:
+                storage: {{$.Values.common.volume.size}}
+{{- end }}

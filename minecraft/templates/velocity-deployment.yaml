@@ -1,0 +1,64 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+    name: velocity
+spec:
+    replicas: {{ .Values.common.velocity.replicas }}
+    selector:
+        matchLabels:
+            app: velocity
+    template:
+        metadata:
+            labels:
+                app: velocity
+            annotations:
+                checksum/config: {{ include (print $.Template.BasePath "/velocity-configmap.yaml") . | sha256sum }}
+        spec:
+            containers:
+              - name: velocity
+                image: {{ .Values.common.velocity.image }}
+                env:
+                  - name: TYPE
+                    value: "VELOCITY"
+                  - name: MEMORY
+                    value: {{ .Values.common.velocity.heap | quote }}
+                ports:
+                  - name: velocity
+                    containerPort: {{ .Values.common.port }}
+                resources:
+                    {{- toYaml .Values.common.velocity.resources | nindent 20 }}
+                startupProbe:
+                    tcpSocket:
+                        port: velocity
+                    periodSeconds: 5
+                    failureThreshold: 12
+                readinessProbe:
+                    tcpSocket:
+                        port: velocity
+                    periodSeconds: 10
+                    failureThreshold: 3
+                livenessProbe:
+                    tcpSocket:
+                        port: velocity
+                    periodSeconds: 20
+                    failureThreshold: 3
+                volumeMounts:
+                  - name: velocity-config-vol
+                    mountPath: /config/velocity.toml
+                    subPath: velocity.toml
+                  - name: velocity-secret-vol
+                    mountPath: /config/forwarding.secret
+                    subPath: forwarding.secret
+            volumes:
+              - name: velocity-config-vol
+                configMap:
+                    name: velocity-config
+                    items:
+                      - key: velocity.toml
+                        path: velocity.toml
+              - name: velocity-secret-vol
+                secret:
+                    secretName: velocity-secret
+                    items:
+                      - key: forwarding.secret
+                        path: forwarding.secret

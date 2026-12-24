@@ -1,0 +1,22 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+    name: velocity-config
+data:
+    velocity.toml: |
+        config-version = "2.9"
+
+        bind = "0.0.0.0:{{ $.Values.common.port }}"
+        online-mode = false
+        player-info-forwarding-mode = "modern"
+        forwarding-secret-file = "forwarding.secret"
+
+        [servers]
+
+        {{- range $name, $world := .Values.worlds }}
+        {{ $name }} = "{{ $name }}:{{ $.Values.common.port }}"
+        {{- end }}
+
+        try = {{ .Values.common.velocity.try | toJson }}
+
+        [forced-hosts]
